@@ -361,7 +361,7 @@ var CFG = {
 
 var qs = new URLSearchParams(location.search);
 var DEMO = qs.has('demo');
-// ?g=exsocios | visitaron | leads  (cada grupo de correos entra con el suyo)
+// ?g=exsocios | leads  (cada grupo de correos entra con el suyo)
 var GRUPO = (qs.get('g') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
 var ORIGEN = GRUPO ? 'Navidad ' + GRUPO : 'Landing Navidad';
 
@@ -374,9 +374,6 @@ var ORIGEN = GRUPO ? 'Navidad ' + GRUPO : 'Landing Navidad';
     $('heroCta').textContent = 'Quiero volver';
     $('bookH2').textContent = 'Elige el día que vuelves';
     $('howList').innerHTML = '<li>Eliges el día y la hora en que vuelves</li><li>Te escribimos por WhatsApp para darte la bienvenida</li><li>Ese día terminas el alta en el gimnasio, sin matrícula</li>';
-  } else if (GRUPO === 'visitaron') {
-    $('heroTag').textContent = '🎅 Ya sabes cómo es';
-    $('heroTxt').innerHTML = 'Viniste a probar y ahora tienes la excusa perfecta: tarifa de <strong>3 clases + 1 rack</strong>, pagas 95 € y <strong>entrenas tres meses</strong>. Empieza enero con el <strong class="habito">HÁBITO</strong> ya hecho.';
   }
   var hasta = CFG.PROMO_HASTA.split('-'), fin = new Date(+hasta[0], hasta[1] - 1, +hasta[2]);
   var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
