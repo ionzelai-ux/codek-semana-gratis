@@ -364,6 +364,8 @@ var DEMO = qs.has('demo');
 // ?g=exsocios | leads  (cada grupo de correos entra con el suyo)
 var GRUPO = (qs.get('g') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
 var ORIGEN = GRUPO ? 'Navidad ' + GRUPO : 'Landing Navidad';
+// ?r=CODIGO: código personal del botón del correo. Al entrar, el CRM avisa a Jon de que ha pulsado.
+var REF = (qs.get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
 
 /* ---------- textos según el grupo ---------- */
 (function () {
@@ -424,6 +426,16 @@ function contar(ev) {
   api({ action: 'visita', evento: ev, origen: ORIGEN, visitante: VISITANTE, disp: DISP }).catch(function () {});
 }
 contar('visita');
+// Ha pulsado el botón del correo: se avisa al CRM (aunque luego no termine) y se rellenan sus datos.
+if (REF && !DEMO && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !navigator.webdriver &&
+    !/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|inspectiontool/i.test(navigator.userAgent)) {
+  api({ action: 'promo_clic', r: REF }).then(function (r) {
+    if (!r || !r.ok) return;
+    var n = document.getElementById('nombre'), m = document.getElementById('mail');
+    if (n && !n.value && r.nombre) n.value = r.nombre;
+    if (m && !m.value && r.email) m.value = r.email;
+  }).catch(function () {});
+}
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('[data-cta],[data-wa],[data-maps],[data-ig]');
   if (!a) return;
@@ -556,7 +568,7 @@ $data.addEventListener('submit', function (e) {
   if (tel.replace(/\D/g, '').length < 9) { msg('Revisa el teléfono: necesitamos al menos 9 números.'); return; }
   msg('');
   $submit.disabled = true; $submit.textContent = 'Apuntándote…';
-  api({ action: 'promo', grupo: GRUPO, fecha: diaSel, hora: horaSel, nombre: nombre, mail: mail, tel: tel })
+  api({ action: 'promo', grupo: GRUPO, r: REF, fecha: diaSel, hora: horaSel, nombre: nombre, mail: mail, tel: tel })
     .then(function (r) {
       if (r && r.ok) return exito(r.fecha || diaSel, r.hora || horaSel);
       if (r && r.error === 'telefono no valido') { msg('Revisa el teléfono.'); return; }
